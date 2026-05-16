@@ -364,3 +364,89 @@ normalFunction.call(obj2); // 'Hello from obj2'
 arrowFunction.call(obj1); // undefined
 arrowFunction.call(obj2); // undefined
 ```
+
+**call**
+이는 this를 대체합니다.
+```javascript
+var obj = {
+    string: 'zero',
+    yell: function() {
+        console.log(this.string);
+    }
+};
+var obj2 = {
+    string: 'what'
+};
+
+obj.yell(); // 'zero';
+obj.yell.call(obj2); // 'what'
+                     // obj1.yell()을 obj2.yell()로 바꾼 효과라고 보면 된다.
+```
+
+this가 가리키는 것이 바뀌어서 string이 zero를 가리키던 것을 what으로 바뀐 것을 확인할 수 있습니다.
+이는 마치 상속을 받고 변수를 재정의하는 것과 흡사합니다.
+
+call, apply, bind 메소드들은 함수의 arguements를 조작할 때 사용합니다.
+arguments는 함수라면 처음부터 갖고 있는 숨겨진 속성인데, 바로 함수에 들어온 인자를 배열 형식으로 반환합니다.
+
+```javascript
+function example() {
+  console.log(arguments);
+}
+example(1, 'string', true); // [1, 'string', true]
+```
+생긴 건 배열이지만, 배열이 아니라 유사 배열이기 때문에, 배열의 메소드는 쓸 수 없습니다.
+이를 실행하면 결과값은 이와 같습니다.
+`[Arguments] { '0': 1, '1': 'string', '2': true }`
+
+따라서 arguments에서 바로 배열 함수를 사용하면 에러가 뜨는 것을 확인할 수 있습니다.
+```javascript
+function example2() {
+    console.log(arguments.join()); // Array.prototype.join() 메소드는 사용할 수 없다.
+}
+example2(1, 'string', true); // Uncaught TypeError: arguments.join is not a function
+```
+해당 함수의 결과값은 이렇습니다.
+`console.log(arguments.join()); // Array.prototype.join() 메소드는 사용할 수 없다.`
+
+이 때 효력을 발휘하는 것이 call이나 apply 입니다.
+
+```javascript
+function example3() {
+  console.log(Array.prototype.join.call(arguments));
+}
+example3(1, 'string', true); // '1,string,true'
+```
+결과값 : `1,string,true`
+
+```javascript
+const items = [1, 4];
+
+items.join() // "1,4"
+Array.prototype.join.call(items); // "1,4"
+[].join.call(items); // "1,4"
+```
+
+**apply()**
+arguments 객체와 같은, 유사 배열 객체에 배열 메소드를 사용할 때 쓰입니다.
+arguments 객체는 배열이 아니기 땜누에 Array 객체의 slice()같은 배열의 메소드르르 사용할 수 없지만 apply() 메소드를 이용하면 가능합니다.
+
+```javasscript
+function convertArgsToArray() {
+  console.log(arguments);
+
+  // arguments 유사배열 겍체를 this로 사용
+  // slice: 배열의 특정 부분에 대한 복사본을 생성한다.
+  var arr = Array.prototype.slice.apply(arguments); // arguments.slice
+  // var arr = [].slice.apply(arguments);
+
+  console.log(arr);
+  return arr;
+}
+
+convertArgsToArray(1, 2, 3); // [1,2,3]
+```
+결과값 : 
+```javascript
+[Arguments] { '0': 1, '1': 2, '2': 3 }
+[ 1, 2, 3 ]
