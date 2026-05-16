@@ -1,3 +1,5 @@
+inpa.tistory.com
+
 # ES6란?
 
 2015년에 발표된 자바스크립트의 6번째 버전이며 공식 명칭은 ECMAScript 2015이다
@@ -450,3 +452,370 @@ convertArgsToArray(1, 2, 3); // [1,2,3]
 ```javascript
 [Arguments] { '0': 1, '1': 2, '2': 3 }
 [ 1, 2, 3 ]
+```
+Array.prototype.slice.apply(arguments)는,
+“Array.prototype.slice() 메소드를 호출하라. 단 this는 arguments 객체로 바인딩하라”는 의미가 됩니다.
+결국 Array.prototype.slice() 메소드를 arguments 객체 자신의 메소드인 것처럼 arguments.slice()와 같은 형태로 호출하라는 입니다.
+
+<img width="873" height="318" alt="image" src="https://github.com/user-attachments/assets/39abeace-abd1-4944-a9ed-23fc685090e5" />
+
+**bind**
+bind 함수는 함수가 가리키는 this만 바꾸고 호출하지는 않는 겁니다.
+정확히 말하면 this를 정의하고 나서 그 함수를 복사해 새로운 함수를 만들어 리턴 하는 겁니다.
+
+```javascript
+var obj = {
+    string: 'zero',
+    yell: function() {
+        console.log(this.string);
+    }
+};
+var obj2 = {
+    string: 'what'
+};
+
+var yell2 = obj.yell.bind(obj2);
+yell2(); // 'what'
+obj.yell.bind(obj2)(); // 'what'
+```
+
+즉 call이나 apply와 비슷하지만 호출은 하지 않지 않고 함수만 반환하는 겁니다.
+
+call(this, 1, 2, 3)은 bind(this)(1, 2, 3)과 같다.
+bind는 적용은 안하고 반환한다. 단 bind()()하면 call처럼 사용 가능하다.
+
+## 템플릿 리터럴
+문자열과 변수 결합 시 유용하다.
+여러 줄 문자열을 처리한다.
+
+```javascript
+const name = "jiwon";
+console.log(`안녕하세요, ${name}님!`);
+```
+
+## 템플릿 리터럴
+문자열과 변수 결합 시 유용
+여러 줄 문자열 처치
+```javascript
+const name = "jiwon";
+console.log(`안녕하세요, ${name}님!`);
+```
+
+표현식 삽입법(Expression interpolation) : $와 중괄호{}를 사용하여 표현식을 표기할 수 있다.
+
+```javascript
+let a = 20;
+let b = 8;
+let c = "자바스크립트";
+let str = `저는 ${a+b}살이고 ${c}를 좋아합니다.`;
+console.log(str);   //저는 28살이고 자바스크립트를 좋아합니다.
+```
+태그드 템플릿(Tagged templates)
+태그(``)를 사용하여 템플릿 리터럴을 함수로 파싱할 수 있다.
+```javascript
+let person = 'Lee';
+let age = 28;
+
+let tag = function(strings, personExp, ageExp) {   
+    console.log(strings); // 첫 인수는 배열이 들어오고
+    console.log(personExp); // 나머지 인수는 ${person}값이 들어온다.
+    console.log(ageExp); // 나머지 인수는 ${age}값이 들어온다.
+};
+```
+결과값
+```cmd
+[ 'that ', ' is a ', '' ]
+Lee
+28
+```
+
+```javascript
+const ramenList = [
+    {
+        brand: '농심',
+        items: ['신라면','짜파게티','참치마요','둥지냉면']
+    },
+    {
+        brand: '삼양',
+        items: ['삼양라면', '불닭볶음면']
+    },
+    {
+        brand: '오뚜기',
+        itmes: []
+    }
+];
+
+console.log(`구매가능한 ${ramenList[0].brand}의 라면 : ${ramenList[0].items}`);
+//구매가능한 농심의 라면 : 신라면,짜파게티,참치마요,둥지냉면
+console.log(`구매가능한 ${ramenList[1].brand}의 라면 : ${ramenList[1].items}`);
+//구매가능한 삼양의 라면 : 삼양라면,불닭볶음면
+console.log(`구매가능한 ${ramenList[2].brand}의 라면 : ${ramenList[2].items}`);
+//구매가능한 오뚜기의 라면 : undefined
+```
+
+let output = tag`that ${person} is a ${age}`;
+문자열 자체가 첫번째 인자로 배열로 들어가고
+그 다음 순서대로 ${person}와 ${ageExp}가 함수의 2번째, 3번째 인자값으로 들어간다.
+
+**Multi-line strings**
+```javascript
+console.log("string text line 1\n" + "string text line 2");
+
+//템플릿 리터럴
+console.log(`string text line 1
+string text line 2`);
+```
+
+**중첩 템플릿(Nesting templates)**
+특정 조건을 만족ㅎ산느 경우마다 다른 문자열을 변수에 저장하고 싶을 때, 템플릿을 중첩해서 작성하는 것이 가독성이 더 좋을 때가 있다.
+
+```javascript
+//ES5
+var classes = 'header'
+classes += (isLargeScreen() ? 
+            '' : item.isCollapsed ? 
+            ' icon-expander' : ' icon-collapser');
+```
+```javascript
+//ES6, Not use nesting templates
+const classes = `header ${ isLargeScreen() ? '' :
+                (item.isCollapesd ? 
+                'icon-expander' : 'icon-collapser')}`;
+```
+```javascript
+//ES6, Used nesting templates
+const classes = `header ${ isLargeScreen() ? '' :
+                `icon-${item.isCollapsed ? 
+                'expander' : 'collapser'}` }`;
+```
+
+**원래 문자열(Raw strings)**
+Raw string은 이스케이프 문자를 해석하지 않은 일반 문자열
+String.raw 태그함수를 사용하면 템플릿 문자열을 입력한 대로 출력할 수 있다.
+
+```javascript
+let s = String.raw`xy\n${1+1}z`;
+console.log(s);     //xy\n2z
+```
+
+```javascript
+let tag2 = function(strings) {
+    console.log(strings);
+    return strings.raw[0];
+}
+
+let str2 = tag2`Hello\nWorld.`;
+console.log(str2);       //Hello\nWorld.
+```
+결과값
+```cmd
+[ 'Hello\nWorld.' ]
+Hello\nWorld.
+```
+
+## 객체 구조 분해 할당
+
+- props/state에서 값 추출 시 자주 사용한다.
+
+```javascript
+const user = { name: "jiwon", age: 30 };
+const { name, age } = user;
+console.log(name)
+console.log(age)
+```
+
+## 배열 구조 분해
+```javascript
+const arr = [1, 2];
+const [a, b] = arr;
+```
+
+## 스프레드 연산자
+- 배열/객체 복사, 병합, 나머지 파라미터
+- 불변성 유지에 중요
+
+```javascript
+const nums = [1, 2];
+const newNums = [...nums, 3];
+
+const obj = { a: 1, b : 5 };
+const newObj = { ...obj, b: 2 };
+```
+결과값
+```cmd
+[ 1, 2, 3 ]
+{ a: 1, b: 2 }
+```
+
+## 기본 매개변수(Default Parameters)
+함수 호출 시 인자 미지정 대응
+
+```javascript
+function greet(name = "Guest") {
+  console.log(`Hello, ${name}`);
+}
+```
+
+## 클래스
+- 리액트 클래스형 컴포넌트 기반
+- 생성자, 메서드, 상속
+```javascript
+class Person {
+  constructor(name) {
+    this.name = name;
+  }
+  sayHi() {
+    console.log(`Hi, I'm ${this.name}`);
+  }
+}
+```
+
+## 모듈
+- `export`와 `import` 문법
+- 컴포넌트 분리 시 필수
+
+```javascript
+// math.js
+export const add = (a, b) => a + b;
+
+// app.js
+import { add } from './math.js';
+```
+## Promise와 async/await
+- 비동기 처리 기본기
+- `useEffect`에서 fetch 처리 시 유용
+```javascript
+const fetchData = async () => {
+  const res = await fetch("url");
+  const data = await res.json();
+};
+```
+Promise 객체를 이용해 리팩토링하면
+비동기 작업의 개수가 많아져도 들여쓰기 코드의 깊이가 깊어지지 않게 된다. 
+아직 프로미스 문법에 대해 잘 모르지만 .then()을 통해 
+이들을 열거하여 비동기 처리 결과를 깔끔하게 표현했음을 볼 수 있다. 
+
+```javascript
+function increaseAndPrint(n, callback) {
+  setTimeout(() => {
+    const increased = n + 1;
+    console.log(increased);
+    if (callback) {
+      callback(increased); // 콜백함수 호출
+    }
+  }, 1000);
+}
+
+increaseAndPrint(0, n => {
+  increaseAndPrint(n, n => {
+    increaseAndPrint(n, n => {
+      increaseAndPrint(n, n => {
+        increaseAndPrint(n, n => {
+          console.log('끝!');
+        });
+      });
+    });
+  });
+});
+```
+이 코드를 다음과 같이 바꿀 수 있다.
+
+```javascript
+function increaseAndPrint(n) {
+  return new Promise((resolve, reject)=>{
+    setTimeout(() => {
+      const increased = n + 1;
+      console.log(increased);
+      resolve(increased);
+    }, 1000)
+  })
+}
+
+increaseAndPrint(0)
+  .then((n) => increaseAndPrint(n))
+  .then((n) => increaseAndPrint(n))
+  .then((n) => increaseAndPrint(n))
+  .then((n) => increaseAndPrint(n)); // 체이닝 기법
+```
+
+**프로미스 객체 생성**
+
+Promise 객체를 생성하려면 new 키워드와 Promise 생성자 함수를 사용하면 된다. 이때 Promise 생성자 안에 두개의 매개변수를 가진 콜백 함수를 넣게 되는데, 첫 번째 인수는 작업이 성공했을 때 성공(resolve)임을 알려주는 객체이며, 두 번째 인수는 작업이 실패했을 때 실패(reject)임을 알려주는 오류 객체이다.
+
+```javascript
+const myPromise = new Promise((resolve, reject) => {
+	// 비동기 작업 수행
+    const data = fetch('서버로부터 요청할 URL');
+    
+    if(data)
+    	resolve(data); // 만일 요청이 성공하여 데이터가 있다면
+    else
+    	reject("Error"); // 만일 요청이 실패하여 데이터가 없다면
+})
+```
+
+이렇게 만들어진 Promise 객체는 비동기 작업이 완료된 이후에 다음 작업을 연결시켜 진행할 수 있다. 작업 결과 따라 .then() 과 .catch() 메서드 체이닝을 통해 성공과 실패에 대한 후속 처리를 진행할 수 있다.
+
+만일 처리가 성공하여 프로미스 객체 내부에서 resolve(data) 를 호출하게 되면, 바로 .then() 으로 이어져 then 메서드의 콜백 함수에서 성공에 대한 추가 처리를 진행한다. 이때 호출한 resolve() 함수의 매개변수의 값이 then 메서드의 콜백 함수 인자로 들어가 then 메서드 내부에서 프로미스 객체 내부에서 다룬 값을 사용할 수 있게 된다.
+
+반대로 처리가 실패하여 프로미스 객체 내부에서 reject("Error") 를 호출하게 되면, 바로 .catch() 로 이어져 catch 메서드의 콜백 함수에서 성공에 대한 추가 처리를 진행한다. 
+
+```javascript
+myPromise
+    .then((value) => { // 성공적으로 수행했을 때 실행될 코드
+    	console.log("Data: ", value); // 위에서 return resolve(data)의 data값이 출력된다
+    })
+    .catch((error) => { // 실패했을 때 실행될 코드
+     	console.error(error); // 위에서 return reject("Error")의 "Error"가 출력된다
+    })
+    .finally(() => { // 성공하든 실패하든 무조건 실행될 코드
+    	
+    })
+```
+
+**프로미스 함수 등록**
+보통은 다음과 같이 별도로 함수로 감싸서 사용하는 것이 일반적이다.
+
+```javascript
+// 프로미스 객체를 반환하는 함수 생성
+function myPromise() {
+  return new Promise((resolve, reject) => {
+    if (/* 성공 조건 */) {
+      resolve(/* 결과 값 */);
+    } else {
+      reject(/* 에러 값 */);
+    }
+  });
+}
+
+// 프로미스 객체를 반환하는 함수 사용
+myPromise()
+    .then((result) => {
+      // 성공 시 실행할 콜백 함수
+    })
+    .catch((error) => {
+      // 실패 시 실행할 콜백 함수
+    });
+```
+함수를 만들고 그 함수를 호출하면 프로미스 생성자를 return 함으로서, 곧바로 생성된 프로미스 객체를 함수 반환값으로 얻어 사용하는 기법이다. 이렇게 프로미스 객체를 함수로 만드는 이유는 다음 3가지 정도가 있다.
+- 재사용성 : 프로미스 객체를 함수로 만들면 필요할 때마다 호출하여 사용함으로써, 반복되는 비동기 작업을 효율적으로 처리할 수 있다.
+- 가독성 : 프로미스 객체를 함수로 만들면 코드의 구조가 명확져, 비동기 작업의 정의와 사용을 분리하여 코드의 가독성을 높일 수 있다.
+- 확장성 : 프로미스 객체를 함수로 만들면 인자를 전달하여 동적으로 비동기 작업을 수행할 수 있다. 또한 여러 개의 프로미스 객체를 반환하는 함수들을 연결하여 복잡한 비동기 로직을 구현할 수 있다.
+
+프로미스 3가지 상태
+- Pending(대기) : 처리가 완료되지 않은 상태 (처리 진행중)
+- Fulfilled(이행) : 성공적으로 처리가 완료된 상태
+- Rejected(거부) : 처리가 실패로 끝난 상태
+
+Pending
+<img width="431" height="192" alt="image" src="https://github.com/user-attachments/assets/a074ca1e-314f-4471-88c4-4a1e40024677" />
+
+Fulfilled 
+<img width="343" height="114" alt="image" src="https://github.com/user-attachments/assets/c078bb7f-293a-4180-86cb-0d5155ca2240" />
+
+Rejected 
+<img width="435" height="215" alt="image" src="https://github.com/user-attachments/assets/1a6c5a57-ee5f-42b7-98fa-be154d87db5c" />
+
+
+
+
