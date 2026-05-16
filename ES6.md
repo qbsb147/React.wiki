@@ -363,3 +363,4 @@ normalFunction.call(obj2); // 'Hello from obj2'
 // 화살표 함수에서 this 변경 (변경이 되지 않음)
 arrowFunction.call(obj1); // undefined
 arrowFunction.call(obj2); // undefined
+```
