@@ -1,4 +1,4 @@
-inpa.tistory.com
+참고 : inpa.tistory.com
 
 # ES6란?
 
