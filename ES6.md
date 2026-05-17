@@ -681,7 +681,7 @@ export const add = (a, b) => a + b;
 // app.js
 import { add } from './math.js';
 ```
-## Promise와 async/await
+## Promise
 - 비동기 처리 기본기
 - `useEffect`에서 fetch 처리 시 유용
 ```javascript
@@ -1036,4 +1036,146 @@ try {
 ```
 이렇게 줄일 수가 있다.
 
-### async 키워드
+## async/await
+### async
+await를 사용하기 위한 선언문이다. function 앞에 async를 붙여줘서 함수 내에서 await 키워드를 사용할 수 있게 된다.
+따라서 await를 쓰기 위해서는 반드시 async function이 정의되어 있어야한다.
+
+```javascript
+// 함수 선언식
+async function func1() {
+    const res = await fetch(url); // 요청을 기다림
+    const data = await res.json(); // 응답을 JSON으로 파싱
+}
+func1();
+
+// 함수 표현식
+const func2 = async () => {
+    const res = await fetch(url); // 요청을 기다림
+    const data = await res.json(); // 응답을 JSON으로 파싱
+}
+func2();
+```
+
+async 키워드를 붙인 function에서 값을 리턴하면 Promise가 반환되는 것을 확인할 수 있다.
+
+```javascript
+async function func1() {
+  return 1;
+}
+
+const data = func1();
+console.log(data); // 프로미스 객체가 반환된다
+```
+<img width="507" height="242" alt="image" src="https://github.com/user-attachments/assets/e2303d70-9ed7-4952-84cf-7816c6961e5b" />
+
+따라서 async 함수의 리턴값은 프로미스 객체이기 때문에 async 함수 자체에 then 핸들러를 붙일 수 있다.
+```javascript
+async function func1() {
+  return 1;
+}
+
+func1()
+	.then(data => console.log(data));
+```
+
+### await
+`promise.then()` 보다 좀 더 세련되게 비동기 처리의 결과값을 얻을 수 있도록 해주는 문법이다.
+예를들어 서버의 리소스를 요청하는 `fetch()` 비동기 함수를 then 핸들러 방식을 사용하지 않고 결과값을 변수에 받도록 코드를 정의할 수 있다.
+
+```javascript
+// await 방식
+async function func() {
+    const res = await fetch(url); // 요청을 기다림
+    const data = await res.json(); // 응답을 JSON으로 파싱
+    // data 처리
+    console.log(data);
+}
+func();
+```
+
+***에러 처리***
+
+`Promise.then()` 방식의 에러 처리는 `catch()` 핸들러를 중간 중간에 명시함으로서 에러를 명시해야했던 것과 달리 try/catch 문에 묶어서 처리하는 것이 가능해진다.
+
+기존 코드
+```javascript
+// then 핸들러 방식
+function fetchResource(url) {
+  fetch(url)
+    .then(res => res.json()) // 응답을 JSON으로 파싱
+    .then(data => {
+      // data 처리
+      console.log(data);
+    })
+    .catch(err => {
+      // 에러 처리
+      console.error(err);
+    });
+}
+```
+await 코드
+```javascript
+// async/await 방식
+async function func() {
+
+    try {
+        const res = await fetch(url); // 요청을 기다림
+        const data = await res.json(); // 응답을 JSON으로 파싱
+        // data 처리
+        console.log(data);
+    } catch (err) {
+        // 에러 처리
+        console.error(err);
+    }
+
+}
+func();
+```
+
+비동기 연산을 연이어 2개를 실행하면 (예를 들어) 1초 작업이 2초가 소모되게 된다.
+하지만 둘이 순서대로 실행할 필요가 없는 연산이라면 비동기 처리 요청과 값을 await하는 로직을 분리시켜 각자가 동시에 실행시켜 await 시간을 줄이는 게 효율적이다.
+```javascript
+async function getFruites() {
+  let a = await getApple(); // getApple() 비동기 처리를 요청하고, 요청이 처리될때 까지 기다림 (1초 소요)
+  let b = await getBanana(); // getBanana() 비동기 처리를 요청하고, 요청이 처리될때 까지 기다림 (1초 소요)
+  console.log(`${a} and ${b}`); // 총 2초 소요
+}
+```
+```javascript
+async function getFruites(){
+
+  let getApplePromise = getApple(); // async함수를 미리 논블록킹으로 실행한다. 
+  let getBananaPromise = getBanana(); // async함수를 미리 논블록킹으로 실행한다. 
+  
+  // 이렇게 하면 각각 백단에서 독립적으로 거의 동시에 실행되게 된다.
+  console.log(getApplePromise)
+  console.log(getBananaPromise)
+  
+  let a = await getApplePromise; // 위에서 받은 프로미스객체 결과 변수를 await을 통해 꺼낸다.
+  let b = await getBananaPromise; // 위에서 받은 프로미스객체 결과 변수를 await을 통해 꺼낸다.
+  
+  console.log(`${a} and ${b}`); // 본래라면 1초+1초 를 기다려야 하는데, 위에서 1초기다리는 함수를 바로 연속으로 비동기로 불려왔기 때문에, 대충 1.01초만 기다리면 처리된다.
+})
+```
+
+### top-level await
+
+`Top-level은 어떤 코드가 함수, 클래스, 블록({}) 안이 아닌 파일 바로 최상단에 있는 상태를 뜻한다.`
+
+기존에는 await 키워드를 사용하기 위해선 무조건 async function를 정의하고 async 함수를 호출하는 식으로 사용해와야 했다. 그래서 굳이 함수로 감싸지 않아도 될 코드를 어거지로 함수로 감싸 IIFE로 호출하는 식으로 사용해왔다.
+
+```javascript
+(async function func1() {
+    const res = await fetch(url); // 요청을 기다림
+    const data = await res.json(); // 응답을 JSON으로 파싱
+    console.log(data);
+})();
+```
+이러한 한계점 때문에 추가된 Top-level await 란 async 함수나 모듈 외부에서도 await 키워드를 사용할 수 있게 해주는 편의 기능이다. 이 기능은 ES2022에 추가되었으며, 현재 대부분의 최신 브라우저와 Node.js에서 지원된다.
+```javascript
+// Top Level에선 async funciton 정의없이 곧바로 await 키워드 사용이 가능하다
+const res = await fetch(url); // 요청을 기다림
+const data = await res.json(); // 응답을 JSON으로 파싱
+console.log(data);
+```
