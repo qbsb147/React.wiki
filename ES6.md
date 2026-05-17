@@ -816,6 +816,222 @@ Fulfilled
 Rejected 
 <img width="435" height="215" alt="image" src="https://github.com/user-attachments/assets/1a6c5a57-ee5f-42b7-98fa-be154d87db5c" />
 
+### 프로미스 핸들러
+프로미스가 생성되면, 그 작업은 이미 진행 중이고 언젠가는 성공하거나 실패할 것이다. 그 성공/실패 결과를 .then / .catch / .finally 핸들러를 통해 받아 다음 후속 작업을 수행할 수 있다. 프로미스 핸들러는 프로미스의 상태에 따라 실행되는 콜백 함수이다
 
+- .then() : 프로미스가 이행(fulfilled)되었을 때 실행할 콜백 함수를 등록하고, 새로운 프로미스를 반환
+- .catch() : 프로미스가 거부(rejected)되었을 때 실행할 콜백 함수를 등록하고, 새로운 프로미스를 반환
+- .finally() : 프로미스가 이행되거나 거부될 때 상관없이 실행할 콜백 함수를 등록하고, 새로운 프로미스를 반환
 
+### 프로미스 체이닝
+프로미스 체이닝이란 프로미스 핸들러를 연달아 연결하는 것을 말한다.
+여러 개의 비동기 작업을 순차적으로 수행할 수 있다는 특징이 있다.
 
+```javascritp
+function doSomething() {
+  return new Promise((resolve, reject) => {
+      resolve(100)
+  });
+}
+```
+이렇게 doSomething 함수를 생성하고 
+```javascript
+doSomething()
+    .then((value1) => {
+        const data1 = value1 + 50;
+        return data1
+    })
+    .then((value2) => {
+        const data2 = value2 + 50;
+        return data2
+    })
+    .then((value3) => {
+        const data3 = value3 + 50;
+        return data3
+    })
+    .then((value4) => {
+        console.log(value4); // 250 출력
+    })
+```
+
+then을 통해 연달아 연결할 수 있다.
+
+### Promise.resolve()
+
+프로미스의 resolve() 메서드는, 프로미스를 생성자로 만들고 그 안의 콜백 함수의 매개변수를 통해 호출하여 사용해왔다.
+
+```javascript
+// 프로미스 생성자를 사용하여 프로미스 객체를 반환하는 함수
+function getPromiseNumber() {
+  return new Promise((resolve, reject) => {
+      const num = Math.floor(Math.random() * 10); // 0 ~ 9 사이의 정수
+      resolve(num); // 프로미스 이행
+  });
+}
+```
+
+이러한 과정을 `Promise.resolve()` 정적 메서드로 한 번에 호출할 수 있도록 편의 기능을 제공해 주는 것이다.
+이걸 통해 프로미스 객체와 전혀 연관 없는 함수 내에서 필요에 따라 프로미스 객체를 반환하여 핸들러를 이용할 수 있도록 응용이 가능하다.
+
+```javascript
+// 프로미스 객체와 전혀 연관없는 함수
+function getRandomNumber() {
+  const num = Math.floor(Math.random() * 10); // 0 ~ 9 사이의 정수
+  return num;
+}
+
+// Promise.resolve() 를 사용하여 프로미스 객체를 반환하는 함수
+function getPromiseNumber() {
+  const num = getRandomNumber(); // 일반 값
+  return Promise.resolve(num); // 프로미스 객체
+}
+
+// 핸들러를 이용하여 프로미스 객체의 값을 처리하는 함수
+getPromiseNumber()
+    .then((value) => {
+      console.log(`랜덤 숫자: ${value}`);
+    })
+    .catch((error) => {
+      console.error(error);
+    });
+```
+
+### Promise.reject()
+마찬가지로 주어진 사유로 거부하는 Promise 객체를 반환한다.
+```javascript
+// 주어진 사유로 거부되는 프로미스 생성
+const p = Promise.reject(new Error('error'));
+
+// 거부 사유를 출력
+p.catch(error => console.error(error)); // Error: error
+```
+
+### Promise.all()
+배열, Map, Set에 포함된 여러 개의 프로미스 요소들을 한꺼번에 비동기 작업을 처리해야 할때 유용한 프로미스 정적메소드이다.
+모든 프로미스 비동기 처리가 이행(fulfilled) 될 때까지 기다려서, 모든 프로미스가 완성되면 그때 then 핸들러가 실행하는 형태이다.
+
+```javascript
+// 1. 서버 요청 API 프로미스 객체 생성 (fetch)
+const api_1 = fetch("https://jsonplaceholder.typicode.com/users");
+const api_2 = fetch("https://jsonplaceholder.typicode.com/users");
+const api_3 = fetch("https://jsonplaceholder.typicode.com/users");
+
+// 2. 프로미스 객체들을 묶어 배열로 구성
+const promises = [api_1, api_2, api_3];
+
+// 3. Promise.all() 메서드 인자로 프로미스 배열을 넣어, 모든 프로미스가 이행될 때까지 기다리고, 결과값을 출력
+Promise.all(promises)
+    .then((results) => {
+      // results는 이행된 프로미스들의 값들을 담은 배열.
+      // results의 순서는 promises의 순서와 일치.
+      console.log(results); // [users1, users2, users3]
+    })
+    .catch((error) => {
+      // 어느 하나라도 프로미스가 거부되면 오류를 출력
+      console.error(error);
+    });
+```
+
+### Promise.allSettled()
+`Promise.all()` 메서드의 업그레이드 버전으로 모든 주어진 프로미스가 처리되면 모든 프로미스 각각의 상태와 값 (또는 거부 사유)을 모아놓은 배열을 반환한다.
+```javascript
+// 1초 후에 1을 반환하는 프로미스
+const p1 = new Promise(resolve => setTimeout(() => resolve(1), 1000));
+
+// 2초 후에 에러를 발생시키는 프로미스
+const p2 = new Promise((resolve, reject) => setTimeout(() => reject(new Error('error')), 2000));
+
+// 3초 후에 3을 반환하는 프로미스
+const p3 = new Promise(resolve => setTimeout(() => resolve(3), 3000));
+
+// 세 개의 프로미스의 상태와 값 또는 사유를 출력
+Promise.allSettled([p1, p2, p3])
+	.then(result => console.log(result));
+```
+
+<img width="638" height="213" alt="image" src="https://github.com/user-attachments/assets/781df0c7-507a-4625-8ce6-098fe80d31ec" />
+
+### Promise.any()
+`Promise.all()` 메서드의 반대 버전으로 주어진 모든 프로미스 중 하나라도 완료되면 바로 반환하는 정적 메서드이다.
+
+```javascript
+const promise1 = new Promise((resolve, reject) => {
+  setTimeout(() => {
+    reject("promise1 failed");
+  }, 3000);
+});
+
+const promise2 = new Promise((resolve, reject) => {
+  setTimeout(() => {
+    resolve("promise2 succeeded");
+  }, 2000);
+});
+
+const promise3 = new Promise((resolve, reject) => {
+  setTimeout(() => {
+    reject("promise3 failed");
+  }, 1000);
+});
+
+// promise1, promise2, promise3은 각각 3초, 2초, 1초 후에 거부되거나 이행
+Promise.any([promise1, promise2, promise3])
+  .then((value) => {
+    console.log(value); // "promise2 succeeded" 
+  })
+  .catch((error) => {
+    console.error(error);
+  });
+```
+
+오로지 처음 이행된(fulfilled)된 프로미스만을 취급하기 때문에 나머지 promise1와 promise3의 거부는 무시하게 된다.
+
+### Promise.race()
+`Promise.any()`는 가장 먼저 fulfilled(이행) 상태가 된 프로미스만은 반환하거나 전부 실패 상태가 된 프로미스를 반환한다.
+반면 `Promise.race()는 fulfilled, rejected 여부 상관없이 무조건 처리가 끝난 프로미스 결과값을 반환한다.
+
+### 프로미스 지옥
+프로미스는 콜백지옥을 극복하기 위해 나왔지만 `then()` 메서드가 지나치게 체인되어 반복되면 이 또한 프로미스 지옥이 된다.
+이를 극복하기 위해 나온 자바스크립트 신세대 문법이 바로 `async/await` 키워드이다.
+이는 ES8에서 도입된 비동기 처리를 위한 문법으로 프로미스의 then과 catch 메서드를 사용하지 않고 비동기 작업을 수행할 수 있다.
+
+```javascript
+fetch("https://api.github.com/users")
+  .then((response) => {
+    if (response.ok) {
+      return response.json();
+    } else {
+      throw new Error("Network Error");
+    }
+  })
+  .then((users) => {
+    return users.map((user) => user.login);
+  })
+  .then((logins) => {
+    return logins.join(", ");
+  })
+  .then((result) => {
+    console.log(result);
+  })
+  .catch((error) => {
+    console.error(error);
+  });
+```
+이런 then 지옥을 await를 사용하면
+```javascript
+try {
+    const response = await fetch("");
+    
+    if (response.ok) {
+      const users = await response.json();
+      const logins = users.map((user) => user.login);
+      const result = logins.join(", ");
+      console.log(result);
+    } else {
+      throw new Error("Network Error");
+    }
+    
+} catch (error) {
+	console.error(error);
+}
+```
+이렇게 줄일 수가 있다.
