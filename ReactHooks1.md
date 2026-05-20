@@ -67,5 +67,12 @@ const HookExam = () => {
 
 ```javascript
 const [state, setState] = useState(initialValue);
-//
-//
+//state: 현재 상태 값.
+//setState: 상태를 업데이트하는 함수.
+//initialValue: 상태 변수의 초기값. 이 값은 컴포넌트가 처음 렌더링될 때만 사용된다.
+```
+
+## 기본 개념
+- `useState`는 상태 변수와 상태를 업데이트하는 함수를 배열로 반환한다.
+- 상태 값은 컴포넌트가 렌더링될 때마다 유지된다.
+- 상태가 변경되면 컴포넌트는 리렌더링된다.
