@@ -95,7 +95,7 @@ axios.post("https://jsonplaceholder.typicode.com/posts", {
   .catch(err => console.error("에러:", err));
 ```
 
-## **fetch vs axios 비교**
+## fetch vs axios 비교
 
   | fetch | axios
 -- | -- | --
@@ -131,7 +131,7 @@ useEffect(() => {
 
 - 빈 의존성 배열(`[]`)은 처음 한 번만 실행(컴포넌트 마운트 시)
 
-### 👩‍💻 **fetch/axios로 데이터 불러오기 (Promise 방식)**
+### fetch/axios로 데이터 불러오기 (Promise 방식)
 
 ```jsx
 import { useEffect, useState } from "react";
@@ -155,7 +155,7 @@ function MyComponent() {
 
 ```
 
-### 👩‍💻 async/await로 패턴 바꾸기
+### async/await로 패턴 바꾸기
 > useEffect 콜백 자체에는 async를 붙일 수 없음
 > 
 > 
