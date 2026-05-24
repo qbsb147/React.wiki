@@ -13,7 +13,7 @@
     <li><h3><a href="ReactHooks3">ReactHooks3</a></h3></li>
     <li><h3><a href="Router-DOM-Page">React Router DOM을 통한 페이지 이동</a></h3></li>
     <li><h3><a href="Zustand">React 상태관리 라이브러리 Zustand</a></h3></li>
-    <li><h3><a href="Asynchronism">~~React 개발을 위한 비동기 처리~~</a></h3></li>
+    ~~React 개발을 위한 비동기 처리~~
     <li><h3><a href="library">추가로 사용하면 좋은 도구/라이브러리1</a></h3></li>
   </ul>
 </details>
